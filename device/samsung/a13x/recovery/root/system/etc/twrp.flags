@@ -1,0 +1,6 @@
+# First-boot diagnostic profile. No userdata, metadata, vbmeta, or raw super flashing.
+/boot emmc /dev/block/by-name/boot flags=display="Boot";backup=1
+/recovery emmc /dev/block/by-name/recovery flags=display="Recovery";backup=1
+/cache ext4 /dev/block/by-name/cache flags=display="Cache";backup=0
+/external_sd vfat /dev/block/mmcblk1p1 /dev/block/mmcblk1 flags=display="MicroSD";storage;removable
+/usb_otg vfat /dev/block/sda1 /dev/block/sda flags=display="USB OTG";storage;removable

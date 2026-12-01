@@ -1,0 +1,59 @@
+name: Build TWRP SM-A136B (bring-up)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate stock and prepare kernel
+        run: |
+          mkdir -p out
+          python3 tools/image.py prepare stock/recovery.img device/samsung/a13x | tee out/stock.json
+          python3 -m unittest discover -s tools -v
+      - name: Free runner space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker system prune -af || true
+          df -h
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git git-lfs gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 libncurses5 lib32ncurses5-dev x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 python-is-python3 bc cpio lz4 rsync libssl-dev openjdk-11-jdk
+          mkdir -p "$HOME/bin"
+          curl -fL --retry 3 https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name twrp-ci
+          git config --global user.email twrp-ci@example.invalid
+      - name: Sync TWRP 12.1
+        run: |
+          mkdir -p "$HOME/twrp"
+          cd "$HOME/twrp"
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+          repo sync -c -j4 --no-clone-bundle --no-tags --fail-fast
+          repo manifest -r > "$GITHUB_WORKSPACE/out/manifest.xml"
+      - name: Build ARM32 recovery
+        shell: bash
+        run: |
+          cd "$HOME/twrp"
+          mkdir -p device/samsung/a13x
+          cp -a "$GITHUB_WORKSPACE/device/samsung/a13x/." device/samsung/a13x/
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          source build/envsetup.sh
+          lunch twrp_a13x-eng
+          m -j2 recoveryimage 2>&1 | tee "$GITHUB_WORKSPACE/out/build.log"
+      - name: Validate and package recovery only
+        run: |
+          python3 tools/image.py package stock/recovery.img "$HOME/twrp/out/target/product/a13x/recovery.img" out
+      - name: Upload diagnostics and validated image
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-a136b-r1
+          path: out/
+          if-no-files-found: error

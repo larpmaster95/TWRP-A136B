@@ -1,0 +1,10 @@
+# fs_mgr format; logical partition names verified from A136B probe.
+system /system ext4 ro wait,logical
+system_ext /system_ext ext4 ro wait,logical
+vendor /vendor ext4 ro wait,logical
+product /product ext4 ro wait,logical
+odm /odm ext4 ro wait,logical
+/dev/block/by-name/boot /boot emmc defaults recoveryonly
+/dev/block/by-name/recovery /recovery emmc defaults recoveryonly
+/dev/block/by-name/cache /cache ext4 ro recoveryonly
+/dev/block/by-name/misc /misc emmc defaults recoveryonly

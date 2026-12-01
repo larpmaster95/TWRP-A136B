@@ -1,0 +1,10 @@
+test_bad_dtbo_offset (test_image.ImageTests.test_bad_dtbo_offset) ... ok
+test_reject_stock_as_twrp (test_image.ImageTests.test_reject_stock_as_twrp) ... ok
+test_reject_truncated (test_image.ImageTests.test_reject_truncated) ... ok
+test_roundtrip (test_image.ImageTests.test_roundtrip) ... ok
+test_stock (test_image.ImageTests.test_stock) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.536s
+
+OK
