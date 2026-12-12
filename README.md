@@ -1,3 +1,7 @@
+# This repository is dead
+
+## Please check https://github.com/larpmaster95/TWRP-3-A13
+
 # TWRP SM-A136B / a13x — R1 diagnostic bring-up
 
 **Status: experimental source, not a proven bootable recovery.** No Android compilation or physical device test has been performed. Built from the supplied SM-A136B stock recovery (A136BXXSDDYK2, Android 14, patch 2025-11-01), not the A136M binaries. The supplied stock recovery is included; no boot or vbmeta images, raw getprop logs, or personal identifiers are included. Keep the repo private if you are not authorized to redistribute the stock image.
